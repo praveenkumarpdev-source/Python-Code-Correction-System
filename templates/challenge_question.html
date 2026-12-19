@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - Challenge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>CodeFix Challenge</h2>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</header>
+
+<main class="practice-container">
+
+    <h1>Question {{ question_order }} of 25</h1>
+
+    <h2 id="timer">Loading timer...</h2>
+
+    <h2>{{ question.title }}</h2>
+
+    <p><strong>Topic:</strong> {{ question.topic }}</p>
+    <p><strong>Difficulty:</strong> {{ question.difficulty }}</p>
+    <p><strong>Marks:</strong> {{ question.marks }}</p>
+
+    <p>{{ question.task_description }}</p>
+
+    <h3>Incorrect Python Code</h3>
+    <textarea rows="12" readonly>{{ question.buggy_code }}</textarea>
+
+    <h3>Expected Output</h3>
+    <pre>{{ question.expected_output }}</pre>
+
+    <h3>Your Corrected Code</h3>
+
+    <textarea id="student-code" rows="14"
+        placeholder="Write your corrected Python code here...">{{ question.submitted_code or '' }}</textarea>
+
+    <br><br>
+
+    <button type="button" id="run-button">Run Code</button>
+
+    <h3>Execution Output</h3>
+    <pre id="execution-output">Your output will appear here.</pre>
+
+    <h3>Execution Errors</h3>
+    <pre id="execution-error"></pre>
+
+    <p id="message">Code editor ready.</p>
+
+    <hr>
+
+    <p>Question {{ question_order }} / 25</p>
+
+    <div>
+        <hr>
+
+<form method="POST"
+      action="{{ url_for('submit_challenge', attempt_id=attempt.attempt_id) }}"
+      onsubmit="return confirm('Are you sure you want to submit the challenge? You cannot change your answers afterwards.');">
+
+    <button type="submit">
+        Final Submit
+    </button>
+
+</form>
+
+        {% if question_order > 1 %}
+            <a class="start-btn navigation-link"
+               href="{{ url_for('challenge_question', attempt_id=attempt.attempt_id, question_order=question_order-1) }}">
+               Previous
+            </a>
+        {% endif %}
+
+        {% if question_order < 25 %}
+            <a class="start-btn navigation-link"
+               href="{{ url_for('challenge_question', attempt_id=attempt.attempt_id, question_order=question_order+1) }}">
+               Next / Skip
+            </a>
+        {% endif %}
+    </div>
+
+</main>
+
+<script>
+    const studentCode = document.getElementById("student-code");
+    const message = document.getElementById("message");
+
+    const saveUrl = "{{ url_for('save_answer', attempt_id=attempt.attempt_id, question_order=question_order) }}";
+
+    let saveTimer;
+    let savePromise = Promise.resolve();
+
+    // Save the current answer to the database.
+    async function saveAnswer() {
+
+        clearTimeout(saveTimer);
+
+        const code = studentCode.value;
+
+        message.textContent = "Saving answer...";
+
+        savePromise = fetch(saveUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({
+                code: code
+            })
+        }).then(async response => {
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to save answer.");
+            }
+
+            message.textContent = "Answer saved successfully.";
+
+            return result;
+
+        }).catch(error => {
+
+            message.textContent = "Autosave failed: " + error.message;
+
+            throw error;
+        });
+
+        return savePromise;
+    }
+
+    // Automatically save 800 milliseconds after typing stops.
+    studentCode.addEventListener("input", function () {
+
+        clearTimeout(saveTimer);
+
+        message.textContent = "Changes pending...";
+
+        saveTimer = setTimeout(function () {
+            saveAnswer().catch(() => {});
+        }, 800);
+
+    });
+
+    // Save before moving to another question.
+    document.querySelectorAll(".navigation-link").forEach(link => {
+
+        link.addEventListener("click", async function (event) {
+
+            event.preventDefault();
+
+            const destination = this.href;
+
+            try {
+
+                await saveAnswer();
+                window.location.href = destination;
+
+            } catch (error) {
+
+                alert("Your answer could not be saved. Please try again.");
+
+            }
+
+        });
+
+    });
+
+    // Run Python code.
+    document.getElementById("run-button").addEventListener("click", async function () {
+
+        const button = this;
+        const code = studentCode.value;
+
+        button.disabled = true;
+        button.textContent = "Running...";
+
+        document.getElementById("execution-output").textContent = "";
+        document.getElementById("execution-error").textContent = "";
+
+        try {
+
+            await saveAnswer();
+
+            message.textContent = "Executing your code...";
+
+            const response = await fetch(
+                "{{ url_for('run_code', attempt_id=attempt.attempt_id, question_order=question_order) }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: new URLSearchParams({
+                        code: code
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            document.getElementById("execution-output").textContent =
+                result.output || "";
+
+            document.getElementById("execution-error").textContent =
+                result.error || "";
+
+            message.textContent =
+                "Execution finished: " + result.status;
+
+        } catch (error) {
+
+            message.textContent =
+                "Unable to save or execute code: " + error.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Run Code";
+
+        }
+
+    });
+
+    // Challenge timer.
+    let remaining = Number("{{ remaining_seconds }}");
+
+    function updateTimer() {
+
+        if (remaining <= 0) {
+
+            document.getElementById("timer").textContent = "Time expired!";
+
+            clearTimeout(saveTimer);
+
+            saveAnswer()
+                .catch(() => {})
+                .finally(() => window.location.reload());
+
+            return;
+        }
+
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+
+        document.getElementById("timer").textContent =
+            "Time Remaining: " +
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+        remaining--;
+
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+</script>
+
+</body>
+</html>

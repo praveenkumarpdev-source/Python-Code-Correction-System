@@ -1,0 +1,233 @@
+
+/* ===== GLOBAL RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #172554, #312e81);
+    color: #f8fafc;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+/* ===== HEADER ===== */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: rgba(15, 23, 42, 0.85);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+header h2 {
+    color: #60a5fa;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+header a {
+    color: #e2e8f0;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+header a:hover {
+    color: #60a5fa;
+}
+
+/* ===== HOMEPAGE ===== */
+.hero {
+    text-align: center;
+    padding: 140px 20px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+    background: linear-gradient(90deg, #60a5fa, #c084fc);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: #cbd5e1;
+    font-size: 18px;
+    margin-bottom: 35px;
+}
+
+/* ===== BUTTONS ===== */
+.start-btn,
+.practice-container button {
+    display: inline-block;
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white;
+    padding: 13px 28px;
+    border: none;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.start-btn:hover,
+.practice-container button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(59,130,246,0.3);
+}
+
+/* ===== MAIN CONTAINER ===== */
+.practice-container {
+    max-width: 900px;
+    margin: 55px auto;
+    padding: 35px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+.practice-container h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+    color: #93c5fd;
+}
+
+.practice-container p {
+    margin-bottom: 18px;
+    color: #cbd5e1;
+}
+
+/* ===== REGISTRATION FORM ===== */
+.practice-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.practice-container label {
+    color: #e2e8f0;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.practice-container input,
+.practice-container select {
+    width: 100%;
+    padding: 13px 15px;
+    background: #0f172a;
+    color: white;
+    border: 1px solid #475569;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.practice-container input:focus,
+.practice-container select:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96,165,250,0.15);
+}
+
+.practice-container select option {
+    background: #0f172a;
+    color: white;
+}
+
+.practice-container form button {
+    margin-top: 20px;
+}
+
+/* ===== QUESTION CARDS ===== */
+.question-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.question-card h2 {
+    color: #93c5fd;
+    margin-bottom: 15px;
+}
+
+.question-card h3 {
+    color: #c4b5fd;
+    margin-top: 20px;
+}
+
+/* ===== CODE TEXT AREAS ===== */
+.practice-container textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 18px;
+    margin: 12px 0;
+    background: #020617;
+    color: #a7f3d0;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    font-family: Consolas, monospace;
+    font-size: 15px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+}
+
+.practice-container textarea:focus {
+    border-color: #60a5fa;
+}
+
+/* Original code should remain readable */
+.practice-container textarea[readonly] {
+    color: #fbbf24;
+    opacity: 0.9;
+}
+
+/* ===== MESSAGE ===== */
+.practice-container form + p {
+    color: #86efac;
+    text-align: center;
+    margin-top: 15px;
+}
+
+/* ===== DIVIDER ===== */
+hr {
+    border: none;
+    border-top: 1px solid #475569;
+    margin: 25px 0;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+    header {
+        padding: 18px 5%;
+    }
+
+    .hero {
+        padding: 90px 20px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .practice-container {
+        margin: 25px 15px;
+        padding: 22px;
+    }
+
+    .practice-container h1 {
+        font-size: 26px;
+    }
+}

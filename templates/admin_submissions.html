@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - View Submissions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>CodeFix Admin - Submissions</h2>
+    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+</header>
+
+<main class="admin-container">
+    <h1>Student Submissions</h1>
+
+    {% if submissions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Roll Number</th>
+                <th>Challenge</th>
+                <th>Attempt</th>
+                <th>Started At</th>
+                <th>Submitted At</th>
+                <th>Status</th>
+                <th>Total Marks</th>
+                <th>Obtained Marks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in submissions %}
+            <tr>
+                <td>{{ item.full_name }}</td>
+                <td>{{ item.roll_no }}</td>
+                <td>{{ item.challenge_name }}</td>
+                <td>{{ item.attempt_number }}</td>
+                <td>{{ item.started_at }}</td>
+                <td>{{ item.submitted_at }}</td>
+                <td>{{ item.status }}</td>
+                <td>{{ item.total_marks }}</td>
+                <td>{{ item.marks_obtained }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No submissions available yet.</p>
+    {% endif %}
+</main>
+
+</body>
+</html>

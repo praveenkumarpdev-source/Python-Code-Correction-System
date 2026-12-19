@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - Manage Challenges</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f1f1;
+            color: #222;
+        }
+
+        .status-active {
+            color: green;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            color: red;
+            font-weight: bold;
+        }
+
+        .action-button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CodeFix Admin - Manage Challenges</h2>
+    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+</header>
+
+<main class="admin-container">
+
+    <h1>Manage Challenges</h1>
+
+    <a href="{{ url_for('admin_challenge_add') }}"
+       class="add-button">
+        + Add New Challenge
+    </a>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Challenge Name</th>
+                    <th>Description</th>
+                    <th>Duration</th>
+                    <th>Max Attempts</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for challenge in challenges %}
+
+                <tr>
+                    <td>{{ challenge.challenge_id }}</td>
+
+                    <td>{{ challenge.challenge_name }}</td>
+
+                    <td>{{ challenge.description }}</td>
+
+                    <td>{{ challenge.duration_minutes }} minutes</td>
+
+                    <td>{{ challenge.max_attempts }}</td>
+
+                    <td>{{ challenge.start_date or 'Not set' }}</td>
+
+                    <td>{{ challenge.end_date or 'Not set' }}</td>
+
+                    <td>
+                        {% if challenge.is_active %}
+                            <span class="status-active">Active</span>
+                        {% else %}
+                            <span class="status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('admin_challenge_toggle', challenge_id=challenge.challenge_id) }}">
+
+                            <button type="submit" class="action-button">
+                                <a href="{{ url_for('admin_challenge_edit', challenge_id=challenge.challenge_id) }}">Edit</a>
+                                {% if challenge.is_active %}
+                                    Deactivate
+                                {% else %}
+                                    Activate
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="9">No challenges found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

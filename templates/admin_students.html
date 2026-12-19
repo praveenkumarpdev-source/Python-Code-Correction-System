@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CodeFix - Manage Students</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .students-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            color: white;
+        }
+
+        .students-table-container {
+            background: white;
+            color: #1f2937;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        td {
+            color: #1f2937;
+        }
+
+        .active-status {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .inactive-status {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            padding: 11px;
+            width: 300px;
+            max-width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-button {
+            padding: 10px 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .reset-button {
+            padding: 10px 18px;
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button {
+            color: white;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .status-button {
+            padding: 7px 12px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .deactivate-button {
+            background: #dc2626;
+        }
+
+        .activate-button {
+            background: #15803d;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CodeFix - Admin Panel</h2>
+</header>
+
+<div class="students-container">
+
+    <a href="{{ url_for('admin_dashboard') }}"
+       class="back-button">
+        Back to Dashboard
+    </a>
+
+    <h1>Manage Students</h1>
+
+    <p>View, search and manage registered student accounts.</p>
+
+    <form method="GET"
+          action="{{ url_for('admin_students') }}"
+          class="search-form">
+
+        <input type="text"
+               name="q"
+               placeholder="Search name, roll number or email"
+               value="{{ search_query }}">
+
+        <button type="submit" class="search-button">
+            Search
+        </button>
+
+        <a href="{{ url_for('admin_students') }}"
+           class="reset-button">
+            Clear
+        </a>
+
+    </form>
+
+    <div class="students-table-container">
+
+        <h3>Total Students Found: {{ students|length }}</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Roll Number</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in students %}
+
+                <tr>
+                    <td>{{ student.student_id }}</td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.roll_no }}</td>
+                    <td>{{ student.email or '-' }}</td>
+                    <td>{{ student.department }}</td>
+                    <td>{{ student.year }}</td>
+
+                    <td>
+                        {% if student.is_active %}
+                            <span class="active-status">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="inactive-status">
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('admin_toggle_student', student_id=student.student_id) }}"
+                              onsubmit="return confirm('Are you sure you want to change this student account status?');">
+
+                            {% if student.is_active %}
+
+                                <button type="submit"
+                                        class="status-button deactivate-button">
+                                    Deactivate
+                                </button>
+
+                            {% else %}
+
+                                <button type="submit"
+                                        class="status-button activate-button">
+                                    Activate
+                                </button>
+
+                            {% endif %}
+
+                        </form>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8">
+                        No students found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

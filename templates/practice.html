@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - Practice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h2>CodeFix</h2>
+        <a href="/">Home</a>
+    </header>
+
+    <main class="practice-container">
+
+        <h1>Python Code Challenges</h1>
+
+        {% if questions %}
+
+            {% for question in questions %}
+
+                <section class="question-card">
+
+                    <h2>{{ question.title }}</h2>
+
+                    <p>
+                        <strong>Topic:</strong> {{ question.topic }}
+                    </p>
+
+                    <p>
+                        <strong>Difficulty:</strong> {{ question.difficulty }}
+                    </p>
+
+                    <p>
+                        <strong>Marks:</strong> {{ question.marks }}
+                    </p>
+
+                    <p>{{ question.task_description }}</p>
+
+                    <h3>Incorrect Python Code</h3>
+
+                    <textarea rows="12" readonly>{{ question.buggy_code }}</textarea>
+
+                    <h3>Your Corrected Code</h3>
+
+                    <textarea rows="12"
+                              placeholder="Write your corrected Python code here..."></textarea>
+
+                </section>
+
+                <hr>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No questions are currently available.</p>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

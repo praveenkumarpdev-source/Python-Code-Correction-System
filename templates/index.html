@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - Python Practice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h2>CodeFix</h2>
+        <a href="{{ url_for('admin_login') }}" class="staff-login">Staff Login</a>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Find the Bug. Fix the Code.</h1>
+
+            <p>
+                Improve your Python programming skills
+                by identifying and correcting errors.
+            </p>
+
+            <a href="{{ url_for('login') }}" class="start-btn">Start Practicing</a>
+        </section>
+    </main>
+
+</body>
+</html>

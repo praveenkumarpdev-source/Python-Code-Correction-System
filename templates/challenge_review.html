@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - Question Review</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .review-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            color: #1f2937;
+        }
+
+        .review-container > h1,
+        .review-container > p {
+            color: white;
+        }
+
+        .review-card {
+            background: white;
+            color: #1f2937;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .review-card h2,
+        .review-card h3,
+        .review-card p,
+        .review-card strong {
+            color: #1f2937;
+        }
+
+        .review-card pre {
+            background: #f3f4f6;
+            color: #111827;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .review-card .correct {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .review-card .incorrect {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .review-card .unanswered {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .review-button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .review-button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CodeFix - Question Review</h2>
+</header>
+
+<div class="review-container">
+
+    <a href="{{ url_for('challenge_result', attempt_id=attempt_id) }}"
+       class="review-button">
+        Back to Results
+    </a>
+
+    <h1>Challenge Review</h1>
+    <p>Review your submitted code and the correct solutions.</p>
+
+    {% for question in questions %}
+
+    <div class="review-card">
+
+        <h2>
+            Question {{ question.question_order }}:
+            {{ question.title }}
+        </h2>
+
+        <p>
+            <strong>Marks:</strong>
+            {{ question.marks_awarded or 0 }} /
+            {{ question.marks }}
+        </p>
+
+        {% if not question.submitted_code %}
+            <p class="unanswered">Unanswered</p>
+        {% elif question.is_correct %}
+            <p class="correct">Correct Answer</p>
+        {% else %}
+            <p class="incorrect">Incorrect Answer</p>
+        {% endif %}
+
+        <hr>
+
+        <h3>Question Description</h3>
+        <p>{{ question.task_description }}</p>
+
+        <h3>Original Buggy Code</h3>
+        <pre>{{ question.buggy_code }}</pre>
+
+        <h3>Your Submitted Code</h3>
+        <pre>{{ question.submitted_code or 'No answer submitted.' }}</pre>
+
+        <h3>Your Program Output</h3>
+        <pre>{{ question.actual_output or 'No output available.' }}</pre>
+
+        <h3>Correct Code</h3>
+        <pre>{{ question.expected_code }}</pre>
+
+        <h3>Expected Output</h3>
+        <pre>{{ question.expected_output }}</pre>
+
+        <h3>Explanation</h3>
+        <p>{{ question.explanation }}</p>
+
+    </div>
+
+    {% else %}
+        <p>No question records were found for this attempt.</p>
+    {% endfor %}
+
+    <a href="{{ url_for('dashboard') }}" class="review-button">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

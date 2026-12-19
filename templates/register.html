@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - Student Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h2>CodeFix</h2>
+        <a href="/">Home</a>
+    </header>
+
+    <main class="practice-container">
+
+        <h1>Student Registration</h1>
+
+        {% if message %}
+            <p>{{ message }}</p>
+        {% endif %}
+
+        <form method="POST" action="/register">
+
+            <label>Full Name</label>
+            <input type="text" name="full_name" required>
+
+            <label>College Roll Number</label>
+            <input type="text" name="roll_no" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" required minlength="8">
+
+            <label>Department</label>
+            <select name="department" required>
+                <option value="">Select Department</option>
+                <option value="MCA">MCA</option>
+                <option value="MBA">MBA</option>
+                <option value="M.Sc Computer Science">M.Sc Computer Science</option>
+                <option value="M.Sc IT">M.Sc IT</option>
+                <option value="BCA">BCA</option>
+                <option value="B.Sc Computer Science">B.Sc Computer Science</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Academic Year</label>
+            <select name="year" required>
+                <option value="">Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+            </select>
+
+            <button type="submit">Register</button>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

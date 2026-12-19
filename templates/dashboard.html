@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - Student Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h2>CodeFix</h2>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </header>
+
+    <main class="practice-container">
+
+        <h1>Welcome, {{ student.full_name }}!</h1>
+        <p>Your Student Dashboard</p>
+
+        <section class="question-card">
+            <h2>Student Details</h2>
+
+            <p><strong>Roll Number:</strong> {{ student.roll_no }}</p>
+            <p><strong>Email:</strong> {{ student.email }}</p>
+            <p><strong>Department:</strong> {{ student.department }}</p>
+            <p><strong>Year:</strong> {{ student.year }}</p>
+        </section>
+
+        <section class="question-card">
+            <h2>Challenge Statistics</h2>
+
+            <p>Total Attempts: {{ stats.total_attempts }}</p>
+            <p>Total Marks Obtained: {{ stats.total_marks }}</p>
+        </section>
+
+        <section class="question-card">
+            <h2>Python Code Correction Challenge</h2>
+            <p>25 Questions | 60 Minutes</p>
+
+<a href="{{ url_for('start_challenge') }}" class="start-btn">
+    Start Challenge
+</a>
+        </section>
+
+    </main>
+
+</body>
+</html>
