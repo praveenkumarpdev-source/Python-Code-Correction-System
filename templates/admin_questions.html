@@ -98,7 +98,6 @@
     <h1>Manage Questions</h1>
     <p>View and manage all Python debugging questions.</p>
 
-    <!-- Add New Question Button -->
     <a href="{{ url_for('admin_add_question') }}" class="add-button">
         + Add New Question
     </a>
@@ -139,32 +138,33 @@
                         {% endif %}
                     </td>
 
-
                     <td>
-    <a href="{{ url_for('admin_edit_question', question_id=question.question_id) }}"
-       class="action-button">
-        Edit
-    </a>
+                        <a href="{{ url_for('admin_edit_question', question_id=question.question_id) }}"
+                           class="action-button">
+                            Edit
+                        </a>
 
-    <form method="POST"
-          action="{{ url_for('admin_toggle_question', question_id=question.question_id) }}"
-          style="display:inline;"
-          onsubmit="return confirm('Are you sure you want to change this question status?');">
+                        <form method="POST"
+                              action="{{ url_for('admin_toggle_question', question_id=question.question_id) }}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Are you sure you want to change this question status?');">
 
-        {% if question.is_active %}
-            <button type="submit"
-                    style="background:#dc2626;color:white;padding:7px 12px;border:0;border-radius:5px;cursor:pointer;">
-                Deactivate
-            </button>
-        {% else %}
-            <button type="submit"
-                    style="background:#15803d;color:white;padding:7px 12px;border:0;border-radius:5px;cursor:pointer;">
-                Activate
-            </button>
-        {% endif %}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    </form>
-</td>
+                            {% if question.is_active %}
+                                <button type="submit"
+                                        style="background:#dc2626;color:white;padding:7px 12px;border:0;border-radius:5px;cursor:pointer;">
+                                    Deactivate
+                                </button>
+                            {% else %}
+                                <button type="submit"
+                                        style="background:#15803d;color:white;padding:7px 12px;border:0;border-radius:5px;cursor:pointer;">
+                                    Activate
+                                </button>
+                            {% endif %}
+
+                        </form>
+                    </td>
 
                 </tr>
 

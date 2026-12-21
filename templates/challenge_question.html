@@ -5,7 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeFix - Challenge</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- CSRF Token for JavaScript POST Requests -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body>
 
@@ -58,15 +62,17 @@
     <div>
         <hr>
 
-<form method="POST"
-      action="{{ url_for('submit_challenge', attempt_id=attempt.attempt_id) }}"
-      onsubmit="return confirm('Are you sure you want to submit the challenge? You cannot change your answers afterwards.');">
+        <form method="POST"
+              action="{{ url_for('submit_challenge', attempt_id=attempt.attempt_id) }}"
+              onsubmit="return confirm('Are you sure you want to submit the challenge? You cannot change your answers afterwards.');">
 
-    <button type="submit">
-        Final Submit
-    </button>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-</form>
+            <button type="submit">
+                Final Submit
+            </button>
+
+        </form>
 
         {% if question_order > 1 %}
             <a class="start-btn navigation-link"
@@ -86,8 +92,13 @@
 </main>
 
 <script>
+
     const studentCode = document.getElementById("student-code");
     const message = document.getElementById("message");
+
+    const csrfToken = document.querySelector(
+        'meta[name="csrf-token"]'
+    ).getAttribute("content");
 
     const saveUrl = "{{ url_for('save_answer', attempt_id=attempt.attempt_id, question_order=question_order) }}";
 
@@ -106,7 +117,8 @@
         savePromise = fetch(saveUrl, {
             method: "POST",
             headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-CSRFToken": csrfToken
             },
             body: new URLSearchParams({
                 code: code
@@ -193,7 +205,8 @@
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "X-CSRFToken": csrfToken
                     },
                     body: new URLSearchParams({
                         code: code
@@ -202,6 +215,10 @@
             );
 
             const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Code execution request failed.");
+            }
 
             document.getElementById("execution-output").textContent =
                 result.output || "";

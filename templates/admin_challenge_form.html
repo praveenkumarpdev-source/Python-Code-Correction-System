@@ -82,6 +82,8 @@
     <form method="POST"
       action="{% if challenge %}{{ url_for('admin_challenge_edit', challenge_id=challenge.challenge_id) }}{% else %}{{ url_for('admin_challenge_add') }}{% endif %}">
 
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
         <div class="form-group">
             <label>Challenge Name</label>
             <input type="text" name="challenge_name"

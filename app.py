@@ -1,7 +1,12 @@
 
-from werkzeug.security import generate_password_hash
-from werkzeug.security import check_password_hash
-
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+import smtplib
+import secrets
+import hashlib
+from datetime import datetime, timedelta
+from email.message import EmailMessage
+from flask_wtf.csrf import CSRFProtect
 import time
 from code_runner import run_python_code
 import random
@@ -19,15 +24,67 @@ import pymysql
 
 from db import get_db_connection
 
+load_dotenv()
 
 app = Flask(__name__)
 
-load_dotenv()
-
 app.secret_key = os.getenv("SECRET_KEY")
 
-# Development secret. Set SECRET_KEY in the environment for deployment.
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY is missing from the .env file.")
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=True
+)
+csrf = CSRFProtect(app)
+
+limiter = Limiter(
+    key_func=get_remote_address,
+    app=app,
+    default_limits=[]
+)
+
+app.config.update(
+    MAIL_SERVER=os.getenv("MAIL_SERVER"),
+    MAIL_PORT=int(os.getenv("MAIL_PORT", 587)),
+    MAIL_USE_TLS=os.getenv("MAIL_USE_TLS", "True") == "True",
+    MAIL_USERNAME=os.getenv("MAIL_USERNAME"),
+    MAIL_PASSWORD=os.getenv("MAIL_PASSWORD"),
+    MAIL_DEFAULT_SENDER=os.getenv("MAIL_DEFAULT_SENDER")
+)
+
+@app.before_request
+def check_student_account_status():
+
+    student_id = session.get("student_id")
+
+    if student_id is None:
+        return None
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT is_active
+            FROM students
+            WHERE student_id = %s
+        """, (student_id,))
+
+        student = cursor.fetchone()
+
+        if not student or not student["is_active"]:
+            session.clear()
+
+            return redirect(url_for("login"))
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return None
 
 
 @app.route("/")
@@ -36,11 +93,14 @@ def home():
 
 
 @app.route("/admin/login", methods=["GET", "POST"])
+@limiter.limit("5 per minute")
 def admin_login():
-    if "admin_id" in session:
+
+    if "admin_id" in session and "student_id" not in session:
         return redirect(url_for("admin_dashboard"))
 
     if request.method == "POST":
+
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
 
@@ -59,7 +119,8 @@ def admin_login():
             if admin and check_password_hash(
                 admin["password_hash"], password
             ):
-                session.pop("student_id", None)
+                session.clear()
+
                 session["admin_id"] = admin["admin_id"]
                 session["admin_username"] = admin["username"]
 
@@ -79,7 +140,7 @@ def admin_login():
 
 @app.route("/admin/dashboard")
 def admin_dashboard():
-    if "admin_id" not in session:
+    if "admin_id" not in session or "student_id" in session:
         return redirect(url_for("admin_login"))
 
     connection = get_db_connection()
@@ -118,7 +179,7 @@ def admin_dashboard():
 
 @app.route("/admin/questions")
 def admin_questions():
-    if "admin_id" not in session:
+    if "admin_id" not in session or "student_id" in session:
         return redirect(url_for("admin_login"))
 
     connection = get_db_connection()
@@ -153,7 +214,7 @@ def admin_questions():
 @app.route("/admin/students")
 def admin_students():
 
-    if "admin_id" not in session:
+    if "admin_id" not in session or "student_id" in session:
         return redirect(url_for("admin_login"))
 
     search_query = request.args.get("q", "").strip()
@@ -217,7 +278,7 @@ def admin_students():
 @app.route("/admin/students/toggle/<int:student_id>", methods=["POST"])
 def admin_toggle_student(student_id):
 
-    if "admin_id" not in session:
+    if "admin_id" not in session or "student_id" in session:
         return redirect(url_for("admin_login"))
 
     connection = get_db_connection()
@@ -236,7 +297,7 @@ def admin_toggle_student(student_id):
         student = cursor.fetchone()
 
         if not student:
-            return "Student not found", 404
+            return "Student not found.", 404
 
         new_status = 0 if student["is_active"] else 1
 
@@ -261,10 +322,9 @@ def admin_toggle_student(student_id):
         cursor.close()
         connection.close()
 
-
 @app.route("/admin/questions/add", methods=["GET", "POST"])
 def admin_add_question():
-    if "admin_id" not in session:
+    if "admin_id" not in session or "student_id" in session:
         return redirect(url_for("admin_login"))
 
     if request.method == "POST":
@@ -369,7 +429,7 @@ def admin_add_question():
 
 @app.route("/admin/questions/edit/<int:question_id>", methods=["GET", "POST"])
 def admin_edit_question(question_id):
-    if "admin_id" not in session:
+    if "admin_id" not in session or "student_id" in session:
         return redirect(url_for("admin_login"))
 
     connection = get_db_connection()
@@ -507,7 +567,7 @@ def admin_edit_question(question_id):
 @app.route("/admin/questions/toggle/<int:question_id>", methods=["POST"])
 def admin_toggle_question(question_id):
 
-    if "admin_id" not in session:
+    if "admin_id" not in session or "student_id" in session:
         return redirect(url_for("admin_login"))
 
     connection = get_db_connection()
@@ -522,7 +582,7 @@ def admin_toggle_question(question_id):
         question = cursor.fetchone()
 
         if not question:
-            return "Question not found", 404
+            return "Question not found.", 404
 
         new_status = 0 if question["is_active"] else 1
 
@@ -547,13 +607,9 @@ def admin_toggle_question(question_id):
         cursor.close()
         connection.close()
 
-
-@app.route("/admin/logout")
-def admin_logout():
     session.pop("admin_id", None)
     session.pop("admin_username", None)
     return redirect(url_for("admin_login"))
-
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -627,6 +683,7 @@ def register():
 
 
 @app.route("/login", methods=["GET", "POST"])
+@limiter.limit("5 per minute")
 def login():
 
     if request.method == "POST":
@@ -639,7 +696,11 @@ def login():
 
         try:
             cursor.execute("""
-                SELECT student_id, full_name, password_hash
+                SELECT
+                    student_id,
+                    full_name,
+                    password_hash,
+                    is_active
                 FROM students
                 WHERE email = %s
             """, (email,))
@@ -649,6 +710,13 @@ def login():
             if student and check_password_hash(
                 student["password_hash"], password
             ):
+
+                if not student["is_active"]:
+                    return render_template(
+                        "login.html",
+                        message="Your account has been deactivated. Please contact the staff."
+                    )
+
                 session.clear()
                 session["student_id"] = student["student_id"]
                 session["student_name"] = student["full_name"]
@@ -667,10 +735,11 @@ def login():
     return render_template("login.html")
 
 
+
 @app.route("/dashboard")
 def dashboard():
 
-    if "student_id" not in session:
+    if "student_id" not in session or "admin_id" in session:
         return redirect(url_for("login"))
 
     connection = get_db_connection()
@@ -769,14 +838,15 @@ def start_challenge():
             SELECT question_id, version
             FROM questions
             WHERE is_active = TRUE
+            ORDER BY RAND()
+            LIMIT 25
         """)
 
         questions = cursor.fetchall()
 
-        if len(questions) != 25:
-            return "This challenge requires exactly 25 active questions."
-
-        random.shuffle(questions)
+        if len(questions) < 25:
+            return "At least 25 active questions are required."
+            random.shuffle(questions)
 
         connection.begin()
 
@@ -855,14 +925,10 @@ def challenge_question(attempt_id, question_order):
         """, (attempt_id,))
 
         if cursor.fetchone()["expired"]:
-            cursor.execute("""
-                UPDATE challenge_attempts
-                SET status = 'time_expired', submitted_at = NOW()
-                WHERE attempt_id = %s
-            """, (attempt_id,))
-
-            connection.commit()
-            return "Your challenge time has expired."
+            return redirect(url_for(
+                "submit_challenge",
+                attempt_id=attempt_id
+            ))
 
         # Calculate the remaining challenge time in seconds.
         cursor.execute("""
@@ -1095,7 +1161,7 @@ def save_answer(attempt_id, question_order):
         connection.close()
 
 
-@app.route("/submit_challenge/<int:attempt_id>", methods=["POST"])
+@app.route("/submit_challenge/<int:attempt_id>", methods=["GET", "POST"])
 def submit_challenge(attempt_id):
 
     if "student_id" not in session:
@@ -1407,87 +1473,99 @@ def challenge_review(attempt_id):
         cursor.close()
         connection.close()
 
-
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("login"))
 
+@app.route("/admin/logout")
+def admin_logout():
+    session.clear()
+    return redirect(url_for("admin_login"))
+
 @app.route('/admin/submissions')
 def admin_submissions():
-    if 'admin_id' not in session:
+
+    if 'admin_id' not in session or 'student_id' in session:
         return redirect(url_for('admin_login'))
 
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    cursor.execute("""
-        SELECT
-            ca.attempt_id,
-            s.full_name,
-            s.roll_no,
-            c.challenge_name,
-            ca.attempt_number,
-            ca.started_at,
-            ca.submitted_at,
-            ca.status,
-            ca.total_marks,
-            ca.marks_obtained
-        FROM challenge_attempts ca
-        JOIN students s
-            ON ca.student_id = s.student_id
-        JOIN challenges c
-            ON ca.challenge_id = c.challenge_id
-        WHERE ca.submitted_at IS NOT NULL
-        ORDER BY ca.submitted_at DESC
-    """)
+    try:
+        cursor.execute("""
+            SELECT
+                ca.attempt_id,
+                s.full_name,
+                s.roll_no,
+                c.challenge_name,
+                ca.attempt_number,
+                ca.started_at,
+                ca.submitted_at,
+                ca.status,
+                ca.total_marks,
+                ca.marks_obtained
+            FROM challenge_attempts ca
+            JOIN students s
+                ON ca.student_id = s.student_id
+            JOIN challenges c
+                ON ca.challenge_id = c.challenge_id
+            WHERE ca.submitted_at IS NOT NULL
+            ORDER BY ca.submitted_at DESC
+        """)
 
-    submissions = cursor.fetchall()
+        submissions = cursor.fetchall()
 
-    cursor.close()
-    connection.close()
+        return render_template(
+            'admin_submissions.html',
+            submissions=submissions
+        )
 
-    return render_template(
-        'admin_submissions.html',
-        submissions=submissions
-    )
+    finally:
+        cursor.close()
+        connection.close()
+
 
 @app.route('/admin/challenges')
 def admin_challenges():
-    if 'admin_id' not in session:
+
+    if 'admin_id' not in session or 'student_id' in session:
         return redirect(url_for('admin_login'))
 
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    cursor.execute("""
-        SELECT
-            challenge_id,
-            challenge_name,
-            description,
-            duration_minutes,
-            max_attempts,
-            start_date,
-            end_date,
-            is_active
-        FROM challenges
-        ORDER BY challenge_id DESC
-    """)
+    try:
+        cursor.execute("""
+            SELECT
+                challenge_id,
+                challenge_name,
+                description,
+                duration_minutes,
+                max_attempts,
+                start_date,
+                end_date,
+                is_active
+            FROM challenges
+            ORDER BY challenge_id DESC
+        """)
 
-    challenges = cursor.fetchall()
+        challenges = cursor.fetchall()
 
-    cursor.close()
-    connection.close()
+        return render_template(
+            'admin_challenges.html',
+            challenges=challenges
+        )
 
-    return render_template(
-        'admin_challenges.html',
-        challenges=challenges
-    )
+    finally:
+        cursor.close()
+        connection.close()
+
 
 @app.route('/admin/challenges/add', methods=['GET', 'POST'])
 def admin_challenge_add():
 
-    if 'admin_id' not in session:
+    if 'admin_id' not in session or 'student_id' in session:
         return redirect(url_for('admin_login'))
 
     if request.method == 'POST':
@@ -1546,10 +1624,11 @@ def admin_challenge_add():
 
     return render_template('admin_challenge_form.html')
 
+
 @app.route('/admin/challenges/toggle/<int:challenge_id>', methods=['POST'])
 def admin_challenge_toggle(challenge_id):
 
-    if 'admin_id' not in session:
+    if 'admin_id' not in session or 'student_id' in session:
         return redirect(url_for('admin_login'))
 
     connection = get_db_connection()
@@ -1591,7 +1670,7 @@ def admin_challenge_toggle(challenge_id):
 @app.route('/admin/challenges/edit/<int:challenge_id>', methods=['GET', 'POST'])
 def admin_challenge_edit(challenge_id):
 
-    if 'admin_id' not in session:
+    if 'admin_id' not in session or 'student_id' in session:
         return redirect(url_for('admin_login'))
 
     connection = get_db_connection()
@@ -1659,10 +1738,11 @@ def admin_challenge_edit(challenge_id):
         cursor.close()
         connection.close()
 
+
 @app.route('/admin/change-password', methods=['GET', 'POST'])
 def admin_change_password():
 
-    if 'admin_id' not in session:
+    if 'admin_id' not in session or 'student_id' in session:
         return redirect(url_for('admin_login'))
 
     message = ""
@@ -1695,6 +1775,9 @@ def admin_change_password():
             elif new_password != confirm_password:
                 message = "New passwords do not match."
 
+            elif current_password == new_password:
+                message = "New password must be different from the current password."
+
             else:
                 new_hash = generate_password_hash(new_password)
 
@@ -1707,6 +1790,10 @@ def admin_change_password():
                 connection.commit()
                 message = "Password changed successfully."
 
+        except Exception:
+            connection.rollback()
+            raise
+
         finally:
             cursor.close()
             connection.close()
@@ -1716,6 +1803,212 @@ def admin_change_password():
         message=message
     )
 
+def send_password_reset_email(email, reset_link):
+    message = EmailMessage()
+    message["Subject"] = "CodeFix - Password Reset"
+    message["From"] = app.config["MAIL_DEFAULT_SENDER"]
+    message["To"] = email
+
+    message.set_content(
+        f"""Hello,
+
+We received a request to reset your CodeFix password.
+
+Click this link to reset it:
+{reset_link}
+
+This link expires in 15 minutes and can only be used once.
+
+If you did not request this, ignore this email.
+"""
+    )
+
+    with smtplib.SMTP(
+        app.config["MAIL_SERVER"],
+        app.config["MAIL_PORT"]
+    ) as smtp:
+        if app.config["MAIL_USE_TLS"]:
+            smtp.starttls()
+
+        smtp.login(
+            app.config["MAIL_USERNAME"],
+            app.config["MAIL_PASSWORD"]
+        )
+        smtp.send_message(message)
+
+
+def request_password_reset(user_type):
+    message = ""
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        try:
+            if user_type == "student":
+                cursor.execute(
+                    "SELECT student_id FROM students WHERE email = %s",
+                    (email,)
+                )
+            else:
+                cursor.execute(
+                    "SELECT admin_id FROM admins WHERE email = %s",
+                    (email,)
+                )
+
+            account = cursor.fetchone()
+
+            if account:
+                user_id = (
+                    account["student_id"]
+                    if user_type == "student"
+                    else account["admin_id"]
+                )
+
+                token = secrets.token_urlsafe(32)
+                token_hash = hashlib.sha256(
+                    token.encode()
+                ).hexdigest()
+
+                cursor.execute("""
+                    UPDATE password_reset_tokens
+                    SET used_at = NOW()
+                    WHERE user_type = %s
+                      AND user_id = %s
+                      AND used_at IS NULL
+                """, (user_type, user_id))
+
+                cursor.execute("""
+                    INSERT INTO password_reset_tokens
+                    (user_type, user_id, token_hash, expires_at)
+                    VALUES (%s, %s, %s, DATE_ADD(NOW(), INTERVAL 15 MINUTE))
+                """, (user_type, user_id, token_hash))
+
+                connection.commit()
+
+                reset_link = url_for(
+                    "reset_password",
+                    token=token,
+                    _external=True
+                )
+
+                try:
+                    send_password_reset_email(email, reset_link)
+                except Exception as error:
+                    print("Password reset email error:", error)
+
+            message = (
+                "If an account exists with that email, "
+                "a password reset link has been sent."
+            )
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    return render_template(
+        "forgot_password.html",
+        message=message,
+        is_admin=(user_type == "admin")
+    )
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    return request_password_reset("student")
+
+
+@app.route("/admin/forgot-password", methods=["GET", "POST"])
+def admin_forgot_password():
+    return request_password_reset("admin")
+
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    message = ""
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    if request.method == "POST":
+        new_password = request.form.get("new_password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if new_password != confirm_password:
+            message = "Passwords do not match."
+        else:
+            connection = get_db_connection()
+            cursor = connection.cursor()
+
+            try:
+                connection.begin()
+
+                cursor.execute("""
+                    SELECT reset_id, user_type, user_id
+                    FROM password_reset_tokens
+                    WHERE token_hash = %s
+                      AND used_at IS NULL
+                      AND expires_at > NOW()
+                    FOR UPDATE
+                """, (token_hash,))
+
+                reset = cursor.fetchone()
+
+                if not reset:
+                    message = "This reset link is invalid or expired."
+                else:
+                    minimum_length = (
+                        10 if reset["user_type"] == "admin" else 8
+                    )
+
+                    if len(new_password) < minimum_length:
+                        message = (
+                            f"Password must contain at least "
+                            f"{minimum_length} characters."
+                        )
+                    else:
+                        password_hash = generate_password_hash(new_password)
+
+                        if reset["user_type"] == "student":
+                            cursor.execute("""
+                                UPDATE students
+                                SET password_hash = %s
+                                WHERE student_id = %s
+                            """, (password_hash, reset["user_id"]))
+                        else:
+                            cursor.execute("""
+                                UPDATE admins
+                                SET password_hash = %s
+                                WHERE admin_id = %s
+                            """, (password_hash, reset["user_id"]))
+
+                        cursor.execute("""
+                            UPDATE password_reset_tokens
+                            SET used_at = NOW()
+                            WHERE reset_id = %s
+                        """, (reset["reset_id"],))
+
+                        connection.commit()
+                        return render_template(
+                            "password_reset_success.html",
+                            is_admin=(reset["user_type"] == "admin")
+                        )
+
+                connection.rollback()
+
+            except Exception:
+                connection.rollback()
+                raise
+
+            finally:
+                cursor.close()
+                connection.close()
+
+    return render_template(
+        "reset_password.html",
+        message=message
+    )
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
     

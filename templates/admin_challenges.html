@@ -117,17 +117,24 @@
                     </td>
 
                     <td>
+                        <a href="{{ url_for('admin_challenge_edit', challenge_id=challenge.challenge_id) }}"
+                           class="action-button">
+                            Edit
+                        </a>
+
                         <form method="POST"
-                              action="{{ url_for('admin_challenge_toggle', challenge_id=challenge.challenge_id) }}">
+                              action="{{ url_for('admin_challenge_toggle', challenge_id=challenge.challenge_id) }}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Are you sure you want to change this challenge status?');">
+
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                             <button type="submit" class="action-button">
-                                <a href="{{ url_for('admin_challenge_edit', challenge_id=challenge.challenge_id) }}">Edit</a>
                                 {% if challenge.is_active %}
                                     Deactivate
                                 {% else %}
                                     Activate
                                 {% endif %}
-
                             </button>
 
                         </form>
