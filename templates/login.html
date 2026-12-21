@@ -5,8 +5,149 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeFix - Student Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 7%;
+        }
+
+        header h2 {
+            margin: 0;
+            color: #38bdf8;
+        }
+
+        header a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .login-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            padding: 38px;
+            box-sizing: border-box;
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+            animation: slideUp 0.6s ease;
+        }
+
+        .login-card h1 {
+            color: #172554;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 28px;
+        }
+
+        .login-card label {
+            display: block;
+            color: #334155;
+            font-weight: 600;
+            margin: 16px 0 8px;
+        }
+
+        .login-card input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .login-card input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            color: #ffffff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37,99,235,0.3);
+        }
+
+        .login-message {
+            padding: 12px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            text-align: center;
+        }
+
+        .forgot-link {
+            display: block;
+            margin-top: 18px;
+            text-align: right;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .register-text {
+            text-align: center;
+            margin-top: 25px;
+            color: #64748b;
+        }
+
+        .register-text a {
+            color: #2563eb;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 26px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
     <header>
@@ -14,34 +155,48 @@
         <a href="/">Home</a>
     </header>
 
-    <main class="practice-container">
+    <main class="login-wrapper">
+        <div class="login-card">
 
-        <h1>Student Login</h1>
+            <h1>Student Login</h1>
+            <p class="login-subtitle">Welcome back! Continue your coding journey.</p>
 
-        {% if message %}
-            <p>{{ message }}</p>
-        {% endif %}
+            {% if message %}
+                <p class="login-message">{{ message }}</p>
+            {% endif %}
 
-        <form method="POST" action="/login">
+            <form method="POST" action="{{ url_for('login') }}">
 
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label>Email Address</label>
-            <input type="email" name="email" required>
+                <label>Email Address</label>
+                <input type="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       autocomplete="email"
+                       required>
 
-            <label>Password</label>
-            <input type="password" name="password" required>
+                <label>Password</label>
+                <input type="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       required>
 
-            <button type="submit">Login</button>
+                <button type="submit">Login</button>
 
-        </form>
-        <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+            </form>
 
-        <p style="text-align:center; margin-top:20px;">
-            Don't have an account?
-            <a href="/register" style="color:#60a5fa;">Register here</a>
-        </p>
+            <a class="forgot-link" href="{{ url_for('forgot_password') }}">
+                Forgot Password?
+            </a>
 
+            <p class="register-text">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Register here</a>
+            </p>
+
+        </div>
     </main>
 
 </body>

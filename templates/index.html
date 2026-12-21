@@ -4,29 +4,244 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeFix - Python Practice</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>CodeFix - Python Debugging Platform</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 8%;
+        }
+
+        header h2 {
+            color: #38bdf8;
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+
+        .staff-login {
+            padding: 11px 22px;
+            border: 1px solid #38bdf8;
+            border-radius: 30px;
+            color: #ffffff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .staff-login:hover {
+            background: #38bdf8;
+            color: #0f172a;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            min-height: 75vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            padding: 9px 18px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(56,189,248,0.4);
+            border-radius: 30px;
+            background: rgba(56,189,248,0.1);
+            color: #7dd3fc;
+            font-size: 14px;
+            animation: fadeIn 1s ease;
+        }
+
+        .hero h1 {
+            max-width: 850px;
+            font-size: clamp(42px, 7vw, 76px);
+            line-height: 1.12;
+            margin: 0 0 25px;
+            background: linear-gradient(90deg, #ffffff, #38bdf8, #818cf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: slideUp 0.8s ease;
+        }
+
+        .hero p {
+            max-width: 650px;
+            color: #cbd5e1;
+            font-size: 18px;
+            line-height: 1.8;
+            margin-bottom: 35px;
+            animation: slideUp 1s ease;
+        }
+
+        .start-btn {
+            display: inline-block;
+            padding: 16px 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(37,99,235,0.3);
+            transition: 0.3s;
+            animation: slideUp 1.2s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 12px 35px rgba(6,182,212,0.4);
+        }
+
+        .features {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 25px 70px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .feature-card {
+            padding: 28px;
+            text-align: center;
+            border: 1px solid rgba(148,163,184,0.2);
+            border-radius: 18px;
+            background: rgba(30,41,59,0.65);
+            backdrop-filter: blur(10px);
+            transition: 0.3s;
+            animation: slideUp 1s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: #38bdf8;
+            box-shadow: 0 12px 30px rgba(6,182,212,0.12);
+        }
+
+        .feature-icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #7dd3fc;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: #cbd5e1;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        footer {
+            padding: 22px;
+            text-align: center;
+            color: #94a3b8;
+            border-top: 1px solid rgba(148,163,184,0.15);
+            font-size: 13px;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 750px) {
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                min-height: 65vh;
+            }
+
+            header {
+                padding: 18px 5%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
     <header>
         <h2>CodeFix</h2>
-        <a href="{{ url_for('admin_login') }}" class="staff-login">Staff Login</a>
+        <a href="{{ url_for('admin_login') }}" class="staff-login">
+            Staff Login
+        </a>
     </header>
 
     <main>
         <section class="hero">
-            <h1>Find the Bug. Fix the Code.</h1>
+
+            <span class="hero-tag">PYTHON DEBUGGING PLATFORM</span>
+
+            <h1>Find the Bug.<br>Fix the Code.</h1>
 
             <p>
-                Improve your Python programming skills
-                by identifying and correcting errors.
+                Test your Python programming skills, identify coding errors,
+                solve debugging challenges, and improve your problem-solving abilities.
             </p>
 
-            <a href="{{ url_for('login') }}" class="start-btn">Start Practicing</a>
+            <a href="{{ url_for('login') }}" class="start-btn">
+                Start Practicing →
+            </a>
+
+        </section>
+
+        <section class="features">
+
+            <div class="feature-card">
+                <div class="feature-icon">🐞</div>
+                <h3>Find the Bugs</h3>
+                <p>Identify syntax, runtime, and logical errors in Python programs.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💻</div>
+                <h3>Write & Execute</h3>
+                <p>Correct the programs and execute your solutions to check the output.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Track Your Progress</h3>
+                <p>Submit your solutions, receive marks, and review your performance.</p>
+            </div>
+
         </section>
     </main>
+
+    <footer>
+        © 2026 CodeFix | Python Debugging and Practice Platform
+    </footer>
 
 </body>
 </html>

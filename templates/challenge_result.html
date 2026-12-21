@@ -4,46 +4,153 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeFix - Challenge Result</title>
+    <title>CodeFix | Challenge Result</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
     <style>
-        .result-container {
-            max-width: 750px;
+        .result-page {
+            max-width: 850px;
             margin: 50px auto;
-            padding: 25px;
-            background: white;
-            color: #1f2937;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 20px;
         }
 
-        .result-container h1,
-        .result-container h2,
-        .result-container p,
-        .result-container strong {
-            color: #1f2937;
+        .result-card {
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 22px;
+            padding: 35px;
+            box-shadow: 0 15px 45px rgba(15, 23, 42, 0.10);
+            animation: resultAppear 0.6s ease;
         }
 
-        .result-container p {
-            font-size: 18px;
-            margin: 15px 0;
+        @keyframes resultAppear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-heading h1 {
+            color: #1e3a8a;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .result-heading p {
+            color: #64748b;
+        }
+
+        .score-box {
+            text-align: center;
+            padding: 28px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #eff6ff, #ecfeff);
+            margin-bottom: 25px;
+        }
+
+        .score-box h2 {
+            color: #1d4ed8;
+            font-size: 38px;
+            margin: 0;
+        }
+
+        .score-box p {
+            color: #475569;
+            margin-top: 8px;
+        }
+
+        .status-label {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 7px 16px;
+            border-radius: 30px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: capitalize;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 25px 0;
+        }
+
+        .stat-box {
+            padding: 22px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+            transition: 0.25s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        .stat-box h3 {
+            font-size: 30px;
+            margin: 0 0 7px;
+        }
+
+        .stat-box p {
+            color: #64748b;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .total h3 { color: #2563eb; }
+        .correct h3 { color: #16a34a; }
+        .incorrect h3 { color: #dc2626; }
+        .unanswered h3 { color: #d97706; }
+
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
         }
 
         .result-button {
             display: inline-block;
-            padding: 12px 20px;
-            margin: 10px 5px 0 0;
-            background: #2563eb;
-            color: white !important;
+            padding: 13px 22px;
+            border-radius: 10px;
             text-decoration: none;
-            border-radius: 6px;
+            font-weight: 700;
+            background: #2563eb;
+            color: #ffffff !important;
+            transition: 0.25s;
         }
 
         .result-button:hover {
             background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-button {
+            background: #0f172a;
+        }
+
+        .dashboard-button:hover {
+            background: #334155;
+        }
+
+        @media (max-width: 550px) {
+            .result-card { padding: 22px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .result-heading h1 { font-size: 26px; }
+            .score-box h2 { font-size: 32px; }
+            .result-button { width: 100%; text-align: center; }
         }
     </style>
 </head>
@@ -54,37 +161,60 @@
     <h2>CodeFix - Challenge Result</h2>
 </header>
 
-<div class="result-container">
+<main class="result-page">
+    <section class="result-card">
 
-    <h1>Challenge Completed!</h1>
+        <div class="result-heading">
+            <h1>Challenge Completed!</h1>
+            <p>Your challenge results are ready.</p>
+            <span class="status-label">{{ result.status }}</span>
+        </div>
 
-    <h2>
-        Marks Obtained:
-        {{ result.marks_obtained }} /
-        {{ result.total_marks }}
-    </h2>
+        <div class="score-box">
+            <h2>{{ result.marks_obtained }} / {{ result.total_marks }}</h2>
+            <p>Marks Obtained</p>
+        </div>
 
-    <p><strong>Status:</strong> {{ result.status }}</p>
+        <div class="stats-grid">
 
-    <hr>
+            <div class="stat-box total">
+                <h3>{{ stats.total_questions }}</h3>
+                <p>Total Questions</p>
+            </div>
 
-    <p>Total Questions: {{ stats.total_questions }}</p>
-    <p>Correct Answers: {{ stats.correct_count }}</p>
-    <p>Incorrect Answers: {{ stats.incorrect_count }}</p>
-    <p>Unanswered Questions: {{ stats.unanswered_count }}</p>
+            <div class="stat-box correct">
+                <h3>{{ stats.correct_count }}</h3>
+                <p>Correct Answers</p>
+            </div>
 
-    <hr>
+            <div class="stat-box incorrect">
+                <h3>{{ stats.incorrect_count }}</h3>
+                <p>Incorrect Answers</p>
+            </div>
 
-    <a href="{{ url_for('challenge_review', attempt_id=attempt_id) }}"
-       class="result-button">
-        Review All Questions
-    </a>
+            <div class="stat-box unanswered">
+                <h3>{{ stats.unanswered_count }}</h3>
+                <p>Unanswered Questions</p>
+            </div>
 
-    <a href="{{ url_for('dashboard') }}" class="result-button">
-        Back to Dashboard
-    </a>
+        </div>
 
-</div>
+        <div class="result-actions">
+
+            <a href="{{ url_for('challenge_review', attempt_id=attempt_id) }}"
+               class="result-button">
+                Review All Questions
+            </a>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="result-button dashboard-button">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </section>
+</main>
 
 </body>
 </html>

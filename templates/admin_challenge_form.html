@@ -5,60 +5,204 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeFix - Challenge Form</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 
     <style>
-        .form-container {
-            max-width: 700px;
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            color: white;
+        }
+
+        .challenge-form-container {
+            max-width: 750px;
             margin: 40px auto;
-            padding: 30px;
-            background: white;
-            color: #222;
-            border-radius: 10px;
+            padding: 20px;
+            animation: slideUp .6s ease;
+        }
+
+        .form-card {
+            background: #ffffff;
+            color: #1e293b;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0,0,0,.2);
+        }
+
+        .form-heading {
+            margin-bottom: 28px;
+        }
+
+        .form-heading h1 {
+            color: #172554 !important;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .form-heading p {
+            color: #64748b !important;
+            font-size: 14px;
         }
 
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
+            margin-bottom: 8px;
+            color: #334155 !important;
+            font-weight: 700;
+            font-size: 14px;
         }
 
         .form-group input,
         .form-group textarea {
+            display: block;
             width: 100%;
-            padding: 11px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 13px;
+            background: #f8fafc !important;
+            color: #1e293b !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            transition: .25s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #2563eb !important;
+            background: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+        }
+
+        .form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #94a3b8;
         }
 
         .form-actions {
             display: flex;
             gap: 12px;
-            margin-top: 20px;
+            margin-top: 28px;
+            flex-wrap: wrap;
         }
 
-        .save-button, .cancel-button {
-            padding: 11px 20px;
+        .save-button,
+        .cancel-button {
+            display: inline-block;
+            padding: 13px 22px;
             border: none;
-            border-radius: 5px;
+            border-radius: 9px;
             cursor: pointer;
             text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .25s;
         }
 
         .save-button {
-            background: #0878e8;
-            color: white;
+            background: linear-gradient(90deg,#2563eb,#0891b2);
+            color: white !important;
         }
 
         .cancel-button {
-            background: #ddd;
-            color: #222;
+            background: #e2e8f0;
+            color: #334155 !important;
         }
+
+        .save-button:hover,
+        .cancel-button:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.08);
+        }
+
+        .back-link {
+            color: white !important;
+            text-decoration: none;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width:600px) {
+            .challenge-form-container {
+                padding: 12px;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+
+            .form-heading h1 {
+                font-size: 23px;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+
+/* Force readable challenge form styles */
+body .form-card {
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+body .form-card h1,
+body .form-card label {
+    color: #172554 !important;
+    opacity: 1 !important;
+}
+
+body .form-card p {
+    color: #64748b !important;
+    opacity: 1 !important;
+}
+
+body .form-card input,
+body .form-card textarea {
+    background: #f8fafc !important;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1 !important;
+    opacity: 1 !important;
+}
+
+body .form-card input:focus,
+body .form-card textarea:focus {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border-color: #2563eb !important;
+}
+
+body .form-card input::placeholder,
+body .form-card textarea::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+}
+
     </style>
 </head>
 
@@ -66,75 +210,103 @@
 
 <header>
     <h2>CodeFix Admin - Challenge Management</h2>
-    <a href="{{ url_for('admin_challenges') }}">Back to Challenges</a>
+    <a class="back-link" href="{{ url_for('admin_challenges') }}">
+        ← Back to Challenges
+    </a>
 </header>
 
-<main class="form-container">
+<main class="challenge-form-container">
 
-    <h1>
-        {% if challenge %}
-            Edit Challenge
-        {% else %}
-            Create New Challenge
-        {% endif %}
-    </h1>
+    <div class="form-card">
 
-    <form method="POST"
-      action="{% if challenge %}{{ url_for('admin_challenge_edit', challenge_id=challenge.challenge_id) }}{% else %}{{ url_for('admin_challenge_add') }}{% endif %}">
+        <div class="form-heading">
+            <h1>
+                {% if challenge %}
+                    ✏️ Edit Challenge
+                {% else %}
+                    🚀 Create New Challenge
+                {% endif %}
+            </h1>
 
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <div class="form-group">
-            <label>Challenge Name</label>
-            <input type="text" name="challenge_name"
-                   value="{{ challenge.challenge_name if challenge else '' }}"
-                   required>
+            <p>Configure your coding challenge details below.</p>
         </div>
 
-        <div class="form-group">
-            <label>Description</label>
-            <textarea name="description">{{ challenge.description if challenge else '' }}</textarea>
-        </div>
+        <form method="POST"
+              action="{% if challenge %}{{ url_for('admin_challenge_edit', challenge_id=challenge.challenge_id) }}{% else %}{{ url_for('admin_challenge_add') }}{% endif %}">
 
-        <div class="form-group">
-            <label>Duration (minutes)</label>
-            <input type="number" name="duration_minutes"
-                   min="1"
-                   value="{{ challenge.duration_minutes if challenge else 60 }}"
-                   required>
-        </div>
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
-        <div class="form-group">
-            <label>Maximum Attempts</label>
-            <input type="number" name="max_attempts"
-                   min="1"
-                   value="{{ challenge.max_attempts if challenge else 1 }}"
-                   required>
-        </div>
+            <div class="form-group">
+                <label>Challenge Name</label>
+                <input type="text"
+                       name="challenge_name"
+                       value="{{ challenge.challenge_name if challenge else '' }}"
+                       placeholder="Enter challenge name"
+                       required>
+            </div>
 
-        <div class="form-group">
-            <label>Start Date and Time (optional)</label>
-            <input type="datetime-local" name="start_date"
-                   value="{{ challenge.start_date.strftime('%Y-%m-%dT%H:%M') if challenge and challenge.start_date else '' }}">
-        </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description"
+                          placeholder="Enter challenge description">{{ challenge.description if challenge else '' }}</textarea>
+            </div>
 
-        <div class="form-group">
-            <label>End Date and Time (optional)</label>
-            <input type="datetime-local" name="end_date"
-                   value="{{ challenge.end_date.strftime('%Y-%m-%dT%H:%M') if challenge and challenge.end_date else '' }}">
-        </div>
+            <div class="form-group">
+                <label>Duration (minutes)</label>
+                <input type="number"
+                       name="duration_minutes"
+                       min="1"
+                       value="{{ challenge.duration_minutes if challenge else 60 }}"
+                       required>
+            </div>
 
-        <div class="form-actions">
-            <button type="submit" class="save-button">
-                {% if challenge %}Save Changes{% else %}Create Challenge{% endif %}
-            </button>
+            <div class="form-group">
+                <label>Maximum Attempts</label>
+                <input type="number"
+                       name="max_attempts"
+                       min="1"
+                       value="{{ challenge.max_attempts if challenge else 1 }}"
+                       required>
+            </div>
 
-            <a href="{{ url_for('admin_challenges') }}"
-               class="cancel-button">Cancel</a>
-        </div>
+            <div class="form-group">
+                <label>Start Date and Time (optional)</label>
+                <input type="datetime-local"
+                       name="start_date"
+                       value="{{ challenge.start_date.strftime('%Y-%m-%dT%H:%M') if challenge and challenge.start_date else '' }}">
+            </div>
 
-    </form>
+            <div class="form-group">
+                <label>End Date and Time (optional)</label>
+                <input type="datetime-local"
+                       name="end_date"
+                       value="{{ challenge.end_date.strftime('%Y-%m-%dT%H:%M') if challenge and challenge.end_date else '' }}">
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="save-button">
+                    {% if challenge %}
+                        Save Changes
+                    {% else %}
+                        Create Challenge
+                    {% endif %}
+                </button>
+
+                <a href="{{ url_for('admin_challenges') }}"
+                   class="cancel-button">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
 
 </main>
+
 </body>
 </html>

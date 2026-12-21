@@ -4,54 +4,239 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>CodeFix - Manage Challenges</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
     <style>
-        .admin-container {
-            max-width: 1200px;
-            margin: 40px auto;
+        * {
+            box-sizing: border-box;
+        }
+
+        .challenges-container {
+            max-width: 1350px;
+            margin: 35px auto;
             padding: 20px;
+            color: white;
+            animation: slideUp .6s ease;
+        }
+
+        .page-heading {
+            margin: 28px 0;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #cbd5e1;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .back-button, .add-button {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 9px;
+            color: white;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+        .back-button {
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.2);
+        }
+
+        .add-button {
+            background: linear-gradient(90deg,#2563eb,#0891b2);
+            box-shadow: 0 5px 15px rgba(37,99,235,.25);
+        }
+
+        .back-button:hover, .add-button:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.15);
         }
 
         .table-container {
+            background: white;
+            color: #1e293b;
+            padding: 22px;
+            border-radius: 16px;
             overflow-x: auto;
+            box-shadow: 0 12px 30px rgba(0,0,0,.18);
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            margin: 0;
+            color: #172554;
+            font-size: 21px;
+        }
+
+        .challenge-count {
+            padding: 7px 13px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
         }
 
         table {
             width: 100%;
+            min-width: 1150px;
             border-collapse: collapse;
-            margin-top: 20px;
         }
 
         th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
             text-align: left;
+            vertical-align: middle;
         }
 
         th {
-            background: #f1f1f1;
-            color: #222;
+            background: #172554;
+            color: white;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        td {
+            color: #334155;
+            font-size: 13px;
+        }
+
+        .table-container table tbody tr,
+        .table-container table tbody tr:nth-child(odd),
+        .table-container table tbody tr:nth-child(even) {
+            background: white !important;
+        }
+
+        .table-container table tbody tr td {
+            color: #334155 !important;
+        }
+
+        .table-container table tbody tr:hover {
+            background: #eff6ff !important;
+        }
+
+        .description-cell {
+            max-width: 220px;
+            white-space: normal;
+            line-height: 1.5;
+        }
+
+        .status-active, .status-inactive {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
         }
 
         .status-active {
-            color: green;
-            font-weight: bold;
+            background: #dcfce7;
+            color: #15803d;
         }
 
         .status-inactive {
-            color: red;
-            font-weight: bold;
+            background: #fee2e2;
+            color: #b91c1c;
         }
 
         .action-button {
+            display: inline-block;
             padding: 8px 12px;
+            margin: 3px;
             border: none;
-            border-radius: 5px;
+            border-radius: 7px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
             cursor: pointer;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .edit-button {
+            background: #2563eb;
+        }
+
+        .toggle-button {
+            background: #dc2626;
+        }
+
+        .table-container form button {
+            background: #dc2626;
+        }
+
+        .table-container form button:hover {
+            background: #b91c1c;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.12);
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width:600px) {
+            .challenges-container {
+                padding: 12px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .table-container {
+                padding: 12px;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
@@ -60,19 +245,38 @@
 
 <header>
     <h2>CodeFix Admin - Manage Challenges</h2>
-    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
 </header>
 
-<main class="admin-container">
+<main class="challenges-container">
 
-    <h1>Manage Challenges</h1>
+    <div class="page-heading">
+        <h1>⚙️ Manage Challenges</h1>
+        <p>Create, edit and control your Python coding challenges.</p>
+    </div>
 
-    <a href="{{ url_for('admin_challenge_add') }}"
-       class="add-button">
-        + Add New Challenge
-    </a>
+    <div class="top-actions">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="back-button">
+            ← Back to Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_challenge_add') }}"
+           class="add-button">
+            + Add New Challenge
+        </a>
+
+    </div>
 
     <div class="table-container">
+
+        <div class="table-heading">
+            <h2>Challenge Records</h2>
+
+            <span class="challenge-count">
+                Total: {{ challenges|length }}
+            </span>
+        </div>
 
         <table>
             <thead>
@@ -96,9 +300,11 @@
                 <tr>
                     <td>{{ challenge.challenge_id }}</td>
 
-                    <td>{{ challenge.challenge_name }}</td>
+                    <td><strong>{{ challenge.challenge_name }}</strong></td>
 
-                    <td>{{ challenge.description }}</td>
+                    <td class="description-cell">
+                        {{ challenge.description }}
+                    </td>
 
                     <td>{{ challenge.duration_minutes }} minutes</td>
 
@@ -118,7 +324,7 @@
 
                     <td>
                         <a href="{{ url_for('admin_challenge_edit', challenge_id=challenge.challenge_id) }}"
-                           class="action-button">
+                           class="action-button edit-button">
                             Edit
                         </a>
 
@@ -127,9 +333,11 @@
                               style="display:inline;"
                               onsubmit="return confirm('Are you sure you want to change this challenge status?');">
 
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
 
-                            <button type="submit" class="action-button">
+                            <button type="submit" class="action-button toggle-button">
                                 {% if challenge.is_active %}
                                     Deactivate
                                 {% else %}
@@ -144,7 +352,9 @@
                 {% else %}
 
                 <tr>
-                    <td colspan="9">No challenges found.</td>
+                    <td colspan="9" class="empty-message">
+                        No challenges found.
+                    </td>
                 </tr>
 
                 {% endfor %}

@@ -1,93 +1,487 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeFix - Challenge</title>
+    <title>CodeFix | Python Challenge</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-    <!-- CSRF Token for JavaScript POST Requests -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #080f1f;
+        }
+
+        .challenge-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(8,15,31,.95);
+            backdrop-filter: blur(15px);
+        }
+
+        .challenge-header h2 {
+            color: #38bdf8;
+        }
+
+        .challenge-wrapper {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 20px 40px;
+            animation: slideUp .6s ease;
+        }
+
+        .challenge-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .challenge-title h1 {
+            font-size: 30px;
+            color: #e0f2fe;
+        }
+
+        .challenge-title p {
+            margin-top: 5px;
+        }
+
+        .timer-box {
+            background: linear-gradient(120deg, #172554, #312e81);
+            border: 1px solid rgba(96,165,250,.4);
+            padding: 13px 24px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(59,130,246,.15);
+        }
+
+        .timer-label {
+            color: #bfdbfe;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #timer {
+            color: #67e8f9;
+            font-size: 27px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .question-panel {
+            background: linear-gradient(145deg, #14223a, #101a2e);
+            border: 1px solid rgba(148,163,184,.2);
+            padding: 27px;
+            border-radius: 17px;
+            margin-bottom: 23px;
+        }
+
+        .question-panel h2 {
+            color: #93c5fd;
+            margin-bottom: 15px;
+            font-size: 23px;
+        }
+
+        .question-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .meta-item {
+            background: rgba(59,130,246,.13);
+            color: #bfdbfe;
+            border: 1px solid rgba(96,165,250,.2);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        .task-description {
+            color: #dbeafe;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        .coding-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .code-panel {
+            background: #111c32;
+            border: 1px solid rgba(148,163,184,.2);
+            border-radius: 16px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .panel-heading h3 {
+            color: #7dd3fc;
+            font-size: 17px;
+        }
+
+        .language-tag {
+            color: #c4b5fd;
+            background: rgba(139,92,246,.15);
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+        }
+
+        .code-panel textarea {
+            width: 100%;
+            min-height: 320px;
+            resize: vertical;
+            background: #050b16;
+            color: #a7f3d0;
+            border: 1px solid #334155;
+            border-radius: 11px;
+            padding: 17px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            outline: none;
+            tab-size: 4;
+        }
+
+        .code-panel textarea:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(34,211,238,.1);
+        }
+
+        .code-panel textarea[readonly] {
+            color: #fbbf24;
+            opacity: 1;
+        }
+
+        .expected-panel {
+            margin-top: 22px;
+        }
+
+        .expected-panel pre,
+        .output-panel pre {
+            min-height: 65px;
+            max-height: 230px;
+            overflow: auto;
+            background: #050b16;
+            color: #86efac;
+            padding: 17px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .editor-panel {
+            grid-column: 1 / -1;
+        }
+
+        .editor-panel textarea {
+            min-height: 350px;
+            font-size: 15px;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        #run-button {
+            background: linear-gradient(110deg, #2563eb, #0891b2);
+            padding: 12px 28px;
+        }
+
+        #run-button:disabled {
+            opacity: .6;
+            cursor: wait;
+            transform: none;
+        }
+
+        #message {
+            color: #67e8f9;
+            font-size: 14px;
+        }
+
+        .output-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 22px;
+        }
+
+        .output-panel {
+            background: #111c32;
+            border: 1px solid rgba(148,163,184,.2);
+            border-radius: 14px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .output-panel h3 {
+            margin-bottom: 12px;
+            color: #93c5fd;
+        }
+
+        #execution-error {
+            color: #fca5a5;
+        }
+
+        .navigation-panel {
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 15px;
+            background: #111c32;
+            border: 1px solid rgba(148,163,184,.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .navigation-panel a {
+            text-decoration: none;
+        }
+
+        .previous-btn {
+            background: #334155;
+        }
+
+        .next-btn {
+            background: linear-gradient(100deg, #2563eb, #7c3aed);
+        }
+
+        .submit-form {
+            margin: 0;
+        }
+
+        .submit-btn {
+            background: linear-gradient(100deg, #dc2626, #ea580c);
+        }
+
+        .submit-btn:hover {
+            box-shadow: 0 8px 25px rgba(239,68,68,.3);
+        }
+
+        @media(max-width: 800px) {
+            .coding-grid,
+            .output-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .editor-panel {
+                grid-column: auto;
+            }
+
+            .challenge-top {
+                align-items: flex-start;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .challenge-wrapper {
+                padding: 0 12px 30px;
+            }
+
+            .challenge-title h1 {
+                font-size: 23px;
+            }
+
+            .question-panel,
+            .code-panel {
+                padding: 17px;
+            }
+
+            .navigation-panel {
+                align-items: stretch;
+            }
+
+            .navigation-buttons {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<header>
+<header class="challenge-header">
     <h2>CodeFix Challenge</h2>
-    <a href="{{ url_for('logout') }}">Logout</a>
+    <a href="{{ url_for('logout') }}">Logout ↗</a>
 </header>
 
-<main class="practice-container">
+<main class="challenge-wrapper">
 
-    <h1>Question {{ question_order }} of 25</h1>
+    <!-- QUESTION HEADER AND TIMER -->
+    <section class="challenge-top">
 
-    <h2 id="timer">Loading timer...</h2>
+        <div class="challenge-title">
+            <h1>Question {{ question_order }} of 25</h1>
+            <p>Analyze the code and correct the errors.</p>
+        </div>
 
-    <h2>{{ question.title }}</h2>
+        <div class="timer-box">
+            <div class="timer-label">Time Remaining</div>
+            <div id="timer">Loading...</div>
+        </div>
 
-    <p><strong>Topic:</strong> {{ question.topic }}</p>
-    <p><strong>Difficulty:</strong> {{ question.difficulty }}</p>
-    <p><strong>Marks:</strong> {{ question.marks }}</p>
+    </section>
 
-    <p>{{ question.task_description }}</p>
+    <!-- QUESTION DETAILS -->
+    <section class="question-panel">
 
-    <h3>Incorrect Python Code</h3>
-    <textarea rows="12" readonly>{{ question.buggy_code }}</textarea>
+        <h2>{{ question.title }}</h2>
 
-    <h3>Expected Output</h3>
-    <pre>{{ question.expected_output }}</pre>
+        <div class="question-meta">
+            <span class="meta-item">📚 {{ question.topic }}</span>
+            <span class="meta-item">⚡ {{ question.difficulty }}</span>
+            <span class="meta-item">🏆 {{ question.marks }} Marks</span>
+        </div>
 
-    <h3>Your Corrected Code</h3>
+        <p class="task-description">
+            {{ question.task_description }}
+        </p>
 
-    <textarea id="student-code" rows="14"
-        placeholder="Write your corrected Python code here...">{{ question.submitted_code or '' }}</textarea>
+    </section>
 
-    <br><br>
+    <!-- CODE PANELS -->
+    <section class="coding-grid">
 
-    <button type="button" id="run-button">Run Code</button>
+        <div class="code-panel">
 
-    <h3>Execution Output</h3>
-    <pre id="execution-output">Your output will appear here.</pre>
+            <div class="panel-heading">
+                <h3>🐛 Incorrect Python Code</h3>
+                <span class="language-tag">PYTHON</span>
+            </div>
 
-    <h3>Execution Errors</h3>
-    <pre id="execution-error"></pre>
+            <textarea rows="12" readonly>{{ question.buggy_code }}</textarea>
 
-    <p id="message">Code editor ready.</p>
+        </div>
 
-    <hr>
+        <div class="code-panel">
 
-    <p>Question {{ question_order }} / 25</p>
+            <div class="panel-heading">
+                <h3>📤 Expected Output</h3>
+            </div>
 
-    <div>
-        <hr>
+            <pre>{{ question.expected_output }}</pre>
 
-        <form method="POST"
-              action="{{ url_for('submit_challenge', attempt_id=attempt.attempt_id) }}"
-              onsubmit="return confirm('Are you sure you want to submit the challenge? You cannot change your answers afterwards.');">
+        </div>
 
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- STUDENT EDITOR -->
+        <div class="code-panel editor-panel">
 
-            <button type="submit">
-                Final Submit
-            </button>
+            <div class="panel-heading">
+                <h3>💻 Your Corrected Code</h3>
+                <span class="language-tag">PYTHON EDITOR</span>
+            </div>
 
-        </form>
+            <textarea
+                id="student-code"
+                spellcheck="false"
+                placeholder="Write your corrected Python code here...">{{ question.submitted_code or '' }}</textarea>
 
-        {% if question_order > 1 %}
-            <a class="start-btn navigation-link"
-               href="{{ url_for('challenge_question', attempt_id=attempt.attempt_id, question_order=question_order-1) }}">
-               Previous
-            </a>
-        {% endif %}
+            <div class="editor-toolbar">
 
-        {% if question_order < 25 %}
-            <a class="start-btn navigation-link"
-               href="{{ url_for('challenge_question', attempt_id=attempt.attempt_id, question_order=question_order+1) }}">
-               Next / Skip
-            </a>
-        {% endif %}
-    </div>
+                <button type="button" id="run-button">
+                    ▶ Run Code
+                </button>
+
+                <p id="message">Code editor ready.</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- EXECUTION RESULTS -->
+    <section class="output-grid">
+
+        <div class="output-panel">
+            <h3>📋 Execution Output</h3>
+            <pre id="execution-output">Your output will appear here.</pre>
+        </div>
+
+        <div class="output-panel">
+            <h3>⚠ Execution Errors</h3>
+            <pre id="execution-error"></pre>
+        </div>
+
+    </section>
+
+    <!-- NAVIGATION -->
+    <section class="navigation-panel">
+
+        <div>
+            <strong>Question {{ question_order }} / 25</strong>
+            <p>Move between questions or submit your challenge.</p>
+        </div>
+
+        <div class="navigation-buttons">
+
+            {% if question_order > 1 %}
+                <a class="start-btn previous-btn navigation-link"
+                   href="{{ url_for('challenge_question', attempt_id=attempt.attempt_id, question_order=question_order-1) }}">
+                   ← Previous
+                </a>
+            {% endif %}
+
+            {% if question_order < 25 %}
+                <a class="start-btn next-btn navigation-link"
+                   href="{{ url_for('challenge_question', attempt_id=attempt.attempt_id, question_order=question_order+1) }}">
+                   Next / Skip →
+                </a>
+            {% endif %}
+
+            <form class="submit-form" method="POST"
+                  action="{{ url_for('submit_challenge', attempt_id=attempt.attempt_id) }}"
+                  onsubmit="return confirm('Are you sure you want to submit the challenge? You cannot change your answers afterwards.');">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <button class="submit-btn" type="submit">
+                    Final Submit
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
 
 </main>
 
@@ -105,7 +499,6 @@
     let saveTimer;
     let savePromise = Promise.resolve();
 
-    // Save the current answer to the database.
     async function saveAnswer() {
 
         clearTimeout(saveTimer);
@@ -145,7 +538,7 @@
         return savePromise;
     }
 
-    // Automatically save 800 milliseconds after typing stops.
+    // AUTOSAVE
     studentCode.addEventListener("input", function () {
 
         clearTimeout(saveTimer);
@@ -158,7 +551,7 @@
 
     });
 
-    // Save before moving to another question.
+    // SAVE BEFORE NAVIGATION
     document.querySelectorAll(".navigation-link").forEach(link => {
 
         link.addEventListener("click", async function (event) {
@@ -182,7 +575,7 @@
 
     });
 
-    // Run Python code.
+    // RUN PYTHON CODE
     document.getElementById("run-button").addEventListener("click", async function () {
 
         const button = this;
@@ -237,13 +630,13 @@
         } finally {
 
             button.disabled = false;
-            button.textContent = "Run Code";
+            button.textContent = "▶ Run Code";
 
         }
 
     });
 
-    // Challenge timer.
+    // CHALLENGE TIMER
     let remaining = Number("{{ remaining_seconds }}");
 
     function updateTimer() {
@@ -265,9 +658,12 @@
         const seconds = remaining % 60;
 
         document.getElementById("timer").textContent =
-            "Time Remaining: " +
             String(minutes).padStart(2, "0") + ":" +
             String(seconds).padStart(2, "0");
+
+        if (remaining <= 300) {
+            document.getElementById("timer").style.color = "#f87171";
+        }
 
         remaining--;
 

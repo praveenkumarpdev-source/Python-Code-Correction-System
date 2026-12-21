@@ -4,80 +4,181 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>CodeFix - {{ page_title }}</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
     <style>
-        .form-container {
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 25px;
-            background: white;
-            color: #1f2937;
-            border-radius: 10px;
+        * {
+            box-sizing: border-box;
         }
 
-        .form-container h1,
-        .form-container label {
-            color: #1f2937;
+        body {
+            color: white;
+        }
+
+        .question-form-container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 20px;
+            animation: slideUp .6s ease;
+        }
+
+        .form-card {
+            background: #ffffff !important;
+            color: #1e293b !important;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0,0,0,.2);
+        }
+
+        .form-heading {
+            margin-bottom: 28px;
+        }
+
+        .form-heading h1 {
+            color: #172554 !important;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .form-heading p {
+            color: #64748b !important;
         }
 
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 22px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
+            margin-bottom: 9px;
+            color: #334155 !important;
+            font-weight: 700;
+            font-size: 14px;
         }
 
         .form-group input,
         .form-group select,
         .form-group textarea {
+            display: block;
             width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 15px;
+            padding: 13px;
+            background: #f8fafc !important;
+            color: #1e293b !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            transition: .25s;
+            opacity: 1 !important;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            background: #ffffff !important;
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
         }
 
         .form-group textarea {
-            min-height: 110px;
-            font-family: Consolas, monospace;
+            min-height: 115px;
             resize: vertical;
+            line-height: 1.6;
         }
 
         .form-group .code-area {
-            min-height: 180px;
+            min-height: 230px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            tab-size: 4;
         }
 
-        .save-button {
-            padding: 12px 22px;
-            background: #15803d;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        .cancel-button {
-            display: inline-block;
-            padding: 12px 22px;
-            background: #6b7280;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-            margin-left: 8px;
+        .form-group small {
+            display: block;
+            margin-top: 8px;
+            color: #64748b !important;
+            font-size: 12px;
         }
 
         .error-message {
-            color: #dc2626;
-            font-weight: bold;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            background: #fee2e2;
+            color: #b91c1c !important;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .save-button,
+        .cancel-button {
+            display: inline-block;
+            padding: 13px 23px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .25s;
+        }
+
+        .save-button {
+            background: linear-gradient(90deg,#2563eb,#0891b2);
+            color: white !important;
+        }
+
+        .cancel-button {
+            background: #e2e8f0;
+            color: #334155 !important;
+        }
+
+        .save-button:hover,
+        .cancel-button:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.08);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width:600px) {
+            .question-form-container {
+                padding: 12px;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+
+            .form-heading h1 {
+                font-size: 23px;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
@@ -86,113 +187,150 @@
 
 <header>
     <h2>CodeFix - Admin Panel</h2>
+    <a href="{{ url_for('admin_questions') }}">← Back to Questions</a>
 </header>
 
-<div class="form-container">
+<main class="question-form-container">
 
-    <h1>{{ page_title }}</h1>
+    <div class="form-card">
 
-    {% if error %}
-        <p class="error-message">{{ error }}</p>
-    {% endif %}
-
-    <form method="POST" action="{{ form_action }}">
-
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <div class="form-group">
-            <label>Question Title</label>
-            <input type="text" name="title"
-                   value="{{ question.get('title', '') }}"
-                   required>
+        <div class="form-heading">
+            <h1>📝 {{ page_title }}</h1>
+            <p>Add or update Python debugging question details.</p>
         </div>
 
-        <div class="form-group">
-            <label>Topic</label>
-            <input type="text" name="topic"
-                   value="{{ question.get('topic', '') }}"
-                   placeholder="Example: Geometry, Matrices, Statistics"
-                   required>
-        </div>
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
 
-        <div class="form-group">
-            <label>Difficulty</label>
-            <select name="difficulty" id="difficulty" required>
-                <option value="">Select Difficulty</option>
-                <option value="Easy"
-                    {% if question.get('difficulty') == 'Easy' %}selected{% endif %}>
-                    Easy
-                </option>
-                <option value="Medium"
-                    {% if question.get('difficulty') == 'Medium' %}selected{% endif %}>
-                    Medium
-                </option>
-                <option value="Hard"
-                    {% if question.get('difficulty') == 'Hard' %}selected{% endif %}>
-                    Hard
-                </option>
-            </select>
-        </div>
+        <form method="POST" action="{{ form_action }}">
 
-        <div class="form-group">
-            <label>Marks</label>
-            <input type="number" name="marks" id="marks"
-                   min="1" max="3"
-                   value="{{ question.get('marks', '') }}"
-                   required>
-            <small>Easy = 1, Medium = 2, Hard = 3</small>
-        </div>
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
-        <div class="form-group">
-            <label>Bug Type</label>
-            <select name="bug_type" required>
-                <option value="">Select Bug Type</option>
-                {% for bug in ['Syntax', 'Runtime', 'Logical'] %}
-                    <option value="{{ bug }}"
-                        {% if question.get('bug_type') == bug %}selected{% endif %}>
-                        {{ bug }}
+            <div class="form-group">
+                <label>Question Title</label>
+                <input type="text"
+                       name="title"
+                       value="{{ question.get('title', '') }}"
+                       placeholder="Enter question title"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Topic</label>
+                <input type="text"
+                       name="topic"
+                       value="{{ question.get('topic', '') }}"
+                       placeholder="Example: Geometry, Matrices, Statistics"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Difficulty</label>
+                <select name="difficulty" id="difficulty" required>
+                    <option value="">Select Difficulty</option>
+
+                    <option value="Easy"
+                        {% if question.get('difficulty') == 'Easy' %}selected{% endif %}>
+                        Easy
                     </option>
-                {% endfor %}
-            </select>
-        </div>
 
-        <div class="form-group">
-            <label>Task Description</label>
-            <textarea name="task_description" required>{{ question.get('task_description', '') }}</textarea>
-        </div>
+                    <option value="Medium"
+                        {% if question.get('difficulty') == 'Medium' %}selected{% endif %}>
+                        Medium
+                    </option>
 
-        <div class="form-group">
-            <label>Buggy Python Code</label>
-            <textarea class="code-area" name="buggy_code" required>{{ question.get('buggy_code', '') }}</textarea>
-        </div>
+                    <option value="Hard"
+                        {% if question.get('difficulty') == 'Hard' %}selected{% endif %}>
+                        Hard
+                    </option>
+                </select>
+            </div>
 
-        <div class="form-group">
-            <label>Correct Python Code</label>
-            <textarea class="code-area" name="expected_code" required>{{ question.get('expected_code', '') }}</textarea>
-        </div>
+            <div class="form-group">
+                <label>Marks</label>
+                <input type="number"
+                       name="marks"
+                       id="marks"
+                       min="1"
+                       max="3"
+                       value="{{ question.get('marks', '') }}"
+                       required>
 
-        <div class="form-group">
-            <label>Expected Output</label>
-            <textarea name="expected_output" required>{{ question.get('expected_output', '') }}</textarea>
-        </div>
+                <small>Easy = 1, Medium = 2, Hard = 3</small>
+            </div>
 
-        <div class="form-group">
-            <label>Explanation</label>
-            <textarea name="explanation" required>{{ question.get('explanation', '') }}</textarea>
-        </div>
+            <div class="form-group">
+                <label>Bug Type</label>
+                <select name="bug_type" required>
+                    <option value="">Select Bug Type</option>
 
-        <button type="submit" class="save-button">
-            Save Question
-        </button>
+                    {% for bug in ['Syntax', 'Runtime', 'Logical'] %}
+                        <option value="{{ bug }}"
+                            {% if question.get('bug_type') == bug %}selected{% endif %}>
+                            {{ bug }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
 
-        <a href="{{ url_for('admin_questions') }}"
-           class="cancel-button">
-            Cancel
-        </a>
+            <div class="form-group">
+                <label>Task Description</label>
+                <textarea name="task_description"
+                          placeholder="Describe what the program should do"
+                          required>{{ question.get('task_description', '') }}</textarea>
+            </div>
 
-    </form>
+            <div class="form-group">
+                <label>Buggy Python Code</label>
+                <textarea class="code-area"
+                          name="buggy_code"
+                          spellcheck="false"
+                          required>{{ question.get('buggy_code', '') }}</textarea>
+            </div>
 
-</div>
+            <div class="form-group">
+                <label>Correct Python Code</label>
+                <textarea class="code-area"
+                          name="expected_code"
+                          spellcheck="false"
+                          required>{{ question.get('expected_code', '') }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Expected Output</label>
+                <textarea name="expected_output"
+                          placeholder="Enter the exact expected output"
+                          required>{{ question.get('expected_output', '') }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Explanation</label>
+                <textarea name="explanation"
+                          placeholder="Explain the bug and its correction"
+                          required>{{ question.get('explanation', '') }}</textarea>
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="save-button">
+                    💾 Save Question
+                </button>
+
+                <a href="{{ url_for('admin_questions') }}"
+                   class="cancel-button">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
 
 <script>
     const difficulty = document.getElementById("difficulty");

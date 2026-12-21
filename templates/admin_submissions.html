@@ -4,53 +4,291 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>CodeFix - View Submissions</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .submissions-container {
+            max-width: 1350px;
+            margin: 35px auto;
+            padding: 20px;
+            color: white;
+            animation: slideUp .6s ease;
+        }
+
+        .page-heading {
+            margin: 28px 0;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #cbd5e1;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 11px 18px;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 9px;
+            color: white;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            background: rgba(255,255,255,.22);
+        }
+
+        .submissions-card {
+            background: white;
+            color: #1e293b;
+            padding: 22px;
+            border-radius: 16px;
+            overflow-x: auto;
+            box-shadow: 0 12px 30px rgba(0,0,0,.18);
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            margin: 0;
+            color: #172554;
+            font-size: 21px;
+        }
+
+        .submission-count {
+            padding: 7px 13px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1150px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        td {
+            color: #334155;
+            font-size: 13px;
+        }
+
+        .submissions-card table tbody tr,
+        .submissions-card table tbody tr:nth-child(odd),
+        .submissions-card table tbody tr:nth-child(even) {
+            background: #ffffff !important;
+        }
+
+        .submissions-card table tbody tr td {
+            color: #334155 !important;
+        }
+
+        .submissions-card table tbody tr:hover {
+            background: #eff6ff !important;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .submitted {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .time-expired {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .marks {
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: #64748b;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width:600px) {
+            .submissions-container {
+                padding: 12px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .submissions-card {
+                padding: 12px;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <header>
     <h2>CodeFix Admin - Submissions</h2>
-    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
 </header>
 
-<main class="admin-container">
-    <h1>Student Submissions</h1>
+<main class="submissions-container">
 
-    {% if submissions %}
-    <table>
-        <thead>
-            <tr>
-                <th>Student</th>
-                <th>Roll Number</th>
-                <th>Challenge</th>
-                <th>Attempt</th>
-                <th>Started At</th>
-                <th>Submitted At</th>
-                <th>Status</th>
-                <th>Total Marks</th>
-                <th>Obtained Marks</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in submissions %}
-            <tr>
-                <td>{{ item.full_name }}</td>
-                <td>{{ item.roll_no }}</td>
-                <td>{{ item.challenge_name }}</td>
-                <td>{{ item.attempt_number }}</td>
-                <td>{{ item.started_at }}</td>
-                <td>{{ item.submitted_at }}</td>
-                <td>{{ item.status }}</td>
-                <td>{{ item.total_marks }}</td>
-                <td>{{ item.marks_obtained }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-        <p>No submissions available yet.</p>
-    {% endif %}
+    <a href="{{ url_for('admin_dashboard') }}"
+       class="back-button">
+        ← Back to Dashboard
+    </a>
+
+    <div class="page-heading">
+        <h1>📊 Student Submissions</h1>
+        <p>Monitor student challenge attempts and performance.</p>
+    </div>
+
+    <div class="submissions-card">
+
+        {% if submissions %}
+
+            <div class="table-heading">
+                <h2>Submission Records</h2>
+
+                <span class="submission-count">
+                    Total: {{ submissions|length }}
+                </span>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Roll Number</th>
+                        <th>Challenge</th>
+                        <th>Attempt</th>
+                        <th>Started At</th>
+                        <th>Submitted At</th>
+                        <th>Status</th>
+                        <th>Total Marks</th>
+                        <th>Obtained Marks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in submissions %}
+
+                    <tr>
+                        <td><strong>{{ item.full_name }}</strong></td>
+                        <td>{{ item.roll_no }}</td>
+                        <td>{{ item.challenge_name }}</td>
+                        <td>{{ item.attempt_number }}</td>
+                        <td>{{ item.started_at }}</td>
+                        <td>{{ item.submitted_at }}</td>
+
+                        <td>
+                            {% if item.status == 'submitted' %}
+                                <span class="status-badge submitted">
+                                    Submitted
+                                </span>
+                            {% elif item.status == 'time_expired' %}
+                                <span class="status-badge time-expired">
+                                    Time Expired
+                                </span>
+                            {% else %}
+                                <span class="status-badge">
+                                    {{ item.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.total_marks }}</td>
+
+                        <td class="marks">
+                            {{ item.marks_obtained }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h2>No Submissions Yet</h2>
+                <p>Student challenge submissions will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
 </main>
 
 </body>

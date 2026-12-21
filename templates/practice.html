@@ -5,8 +5,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeFix - Practice</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 7%;
+        }
+
+        header h2 {
+            color: #38bdf8;
+            margin: 0;
+        }
+
+        header a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .practice-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+            color: #ffffff;
+        }
+
+        .page-heading p {
+            color: #94a3b8;
+        }
+
+        .question-card {
+            padding: 28px;
+            margin-bottom: 28px;
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            animation: slideUp 0.5s ease;
+        }
+
+        .question-card h2 {
+            color: #172554;
+            margin-top: 0;
+        }
+
+        .question-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .meta-chip {
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .question-description {
+            color: #475569;
+            line-height: 1.7;
+            margin: 20px 0;
+        }
+
+        .question-card h3 {
+            color: #1e40af;
+            margin: 22px 0 10px;
+        }
+
+        .question-card textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .question-card textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        .question-card textarea[readonly] {
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            background: #ffffff;
+            color: #64748b;
+            border-radius: 15px;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .question-card {
+                padding: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
     <header>
@@ -16,7 +145,10 @@
 
     <main class="practice-container">
 
-        <h1>Python Code Challenges</h1>
+        <div class="page-heading">
+            <h1>Python Code Challenges</h1>
+            <p>Explore programming errors and improve your debugging skills.</p>
+        </div>
 
         {% if questions %}
 
@@ -26,19 +158,23 @@
 
                     <h2>{{ question.title }}</h2>
 
-                    <p>
-                        <strong>Topic:</strong> {{ question.topic }}
-                    </p>
+                    <div class="question-meta">
+                        <span class="meta-chip">
+                            Topic: {{ question.topic }}
+                        </span>
 
-                    <p>
-                        <strong>Difficulty:</strong> {{ question.difficulty }}
-                    </p>
+                        <span class="meta-chip">
+                            Difficulty: {{ question.difficulty }}
+                        </span>
 
-                    <p>
-                        <strong>Marks:</strong> {{ question.marks }}
-                    </p>
+                        <span class="meta-chip">
+                            Marks: {{ question.marks }}
+                        </span>
+                    </div>
 
-                    <p>{{ question.task_description }}</p>
+                    <p class="question-description">
+                        {{ question.task_description }}
+                    </p>
 
                     <h3>Incorrect Python Code</h3>
 
@@ -51,13 +187,14 @@
 
                 </section>
 
-                <hr>
-
             {% endfor %}
 
         {% else %}
 
-            <p>No questions are currently available.</p>
+            <div class="empty-state">
+                <h2>No Questions Available</h2>
+                <p>Please check again later.</p>
+            </div>
 
         {% endif %}
 

@@ -4,78 +4,173 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeFix - Question Review</title>
+    <title>CodeFix | Question Review</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
     <style>
         .review-container {
-            max-width: 1000px;
-            margin: 30px auto;
+            max-width: 1050px;
+            margin: 40px auto;
             padding: 20px;
-            color: #1f2937;
         }
 
-        .review-container > h1,
-        .review-container > p {
-            color: white;
+        .review-heading {
+            margin: 25px 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .review-heading h1 {
+            color: #ffffff;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .review-heading p {
+            color: #cbd5e1;
         }
 
         .review-card {
-            background: white;
-            color: #1f2937;
-            padding: 25px;
+            background: #ffffff;
+            color: #1e293b;
+            padding: 28px;
             margin-bottom: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            animation: fadeIn 0.5s ease;
+            transition: transform 0.25s;
         }
 
-        .review-card h2,
-        .review-card h3,
-        .review-card p,
-        .review-card strong {
-            color: #1f2937;
+        .review-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .review-card h2 {
+            color: #1e3a8a;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .review-card h3 {
+            color: #334155;
+            font-size: 16px;
+            margin: 22px 0 10px;
+        }
+
+        .review-card p {
+            color: #475569;
+            line-height: 1.7;
+        }
+
+        .marks-label {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8 !important;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .status-label {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .correct {
+            background: #dcfce7;
+            color: #15803d !important;
+        }
+
+        .incorrect {
+            background: #fee2e2;
+            color: #dc2626 !important;
+        }
+
+        .unanswered {
+            background: #fef3c7;
+            color: #b45309 !important;
         }
 
         .review-card pre {
-            background: #f3f4f6;
-            color: #111827;
-            padding: 15px;
-            border-radius: 6px;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
             overflow-x: auto;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
-            font-size: 14px;
+            font-size: 13px;
+            line-height: 1.7;
+            border: 1px solid #334155;
         }
 
-        .review-card .correct {
-            color: #15803d;
-            font-weight: bold;
-        }
-
-        .review-card .incorrect {
-            color: #dc2626;
-            font-weight: bold;
-        }
-
-        .review-card .unanswered {
-            color: #d97706;
-            font-weight: bold;
+        .review-card hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 20px 0;
         }
 
         .review-button {
             display: inline-block;
             padding: 12px 20px;
             background: #2563eb;
-            color: white !important;
+            color: #ffffff !important;
             text-decoration: none;
-            border-radius: 6px;
+            border-radius: 9px;
+            font-weight: 700;
+            transition: 0.25s;
             margin-bottom: 20px;
         }
 
         .review-button:hover {
             background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-button {
+            background: #0f172a;
+        }
+
+        .dashboard-button:hover {
+            background: #334155;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .review-card {
+                padding: 18px;
+            }
+
+            .review-heading h1 {
+                font-size: 25px;
+            }
+
+            .review-card h2 {
+                font-size: 19px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -86,38 +181,40 @@
     <h2>CodeFix - Question Review</h2>
 </header>
 
-<div class="review-container">
+<main class="review-container">
 
     <a href="{{ url_for('challenge_result', attempt_id=attempt_id) }}"
        class="review-button">
-        Back to Results
+        ← Back to Results
     </a>
 
-    <h1>Challenge Review</h1>
-    <p>Review your submitted code and the correct solutions.</p>
+    <div class="review-heading">
+        <h1>Challenge Review</h1>
+        <p>Review your submitted answers, correct solutions, and explanations.</p>
+    </div>
 
     {% for question in questions %}
 
-    <div class="review-card">
+    <section class="review-card">
 
         <h2>
             Question {{ question.question_order }}:
             {{ question.title }}
         </h2>
 
-        <p>
-            <strong>Marks:</strong>
-            {{ question.marks_awarded or 0 }} /
-            {{ question.marks }}
+        <p class="marks-label">
+            Marks: {{ question.marks_awarded or 0 }} / {{ question.marks }}
         </p>
 
-        {% if not question.submitted_code %}
-            <p class="unanswered">Unanswered</p>
-        {% elif question.is_correct %}
-            <p class="correct">Correct Answer</p>
-        {% else %}
-            <p class="incorrect">Incorrect Answer</p>
-        {% endif %}
+        <div>
+            {% if not question.submitted_code %}
+                <span class="status-label unanswered">Unanswered</span>
+            {% elif question.is_correct %}
+                <span class="status-label correct">Correct Answer</span>
+            {% else %}
+                <span class="status-label incorrect">Incorrect Answer</span>
+            {% endif %}
+        </div>
 
         <hr>
 
@@ -142,17 +239,18 @@
         <h3>Explanation</h3>
         <p>{{ question.explanation }}</p>
 
-    </div>
+    </section>
 
     {% else %}
         <p>No question records were found for this attempt.</p>
     {% endfor %}
 
-    <a href="{{ url_for('dashboard') }}" class="review-button">
+    <a href="{{ url_for('dashboard') }}"
+       class="review-button dashboard-button">
         Back to Dashboard
     </a>
 
-</div>
+</main>
 
 </body>
 </html>
